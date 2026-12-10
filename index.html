@@ -5,267 +5,618 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Torre de Hanói</title>
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            margin: 0; padding: 10px; height: 100vh;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            font-family: 'Segoe UI', sans-serif;
-            background-image: url('https://i.ibb.co/N245pV0g/image.png');
-            background-size: cover; background-position: center;
-            overflow: hidden; position: relative;
-        }
-
-        #victory-banner {
-            position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
-            width: 90%; max-width: 500px; background: rgba(46, 204, 113, 0.95);
-            color: white; padding: 15px; border-radius: 0 0 15px 15px;
-            text-align: center; z-index: 10; transition: top 0.5s;
-        }
-        #victory-banner.show { top: 0; }
-
-        h1 { color: #fff; text-shadow: 2px 2px 8px rgba(0,0,0,0.7); margin-bottom: 10px; }
-
-        #game-container {
-            display: flex; justify-content: space-around; align-items: flex-end;
-            width: 100%; max-width: 680px; height: 260px;
-            background: rgba(0, 0, 0, 0.45); padding: 15px; border-radius: 15px 15px 0 0;
-        }
-
-        .tower {
-            display: flex; flex-direction: column-reverse; align-items: center;
-            width: 30%; height: 100%; position: relative; cursor: pointer;
-        }
-        .tower.selected { background: rgba(255, 255, 255, 0.15); border: 2px dashed #ffd700; border-bottom: none; }
-        .tower::before {
-            content: ''; position: absolute; bottom: 0; width: 10px; height: 210px;
-            background: #4a2c11; border-radius: 5px 5px 0 0; z-index: 1;
-        }
-
-        .disk { height: 25px; border-radius: 14px; z-index: 2; margin-bottom: 2px; transition: transform 0.2s; }
-        .disk[data-size="1"] { width: 30%; background: #e74c3c; }
-        .disk[data-size="2"] { width: 40%; background: #e67e22; }
-        .disk[data-size="3"] { width: 50%; background: #f1c40f; }
-        .disk[data-size="4"] { width: 60%; background: #2ecc71; }
-        .disk[data-size="5"] { width: 70%; background: #3498db; }
-        .disk[data-size="6"] { width: 80%; background: #9b59b6; }
-        .disk[data-size="7"] { width: 90%; background: #34495e; }
-
-        #base { width: 100%; max-width: 680px; height: 40px; background: #2c1d11; border-radius: 0 0 10px 10px; display: flex; justify-content: center; align-items: center; }
-        
-        #controls { margin-top: 15px; color: white; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
-        select { padding: 5px; border-radius: 4px; }
-
-        /* Rodapé de Contribuição e Pix */
-        #footer-contribution-container {
-            margin-top: 10px;
+            margin: 0;
+            padding: 10px;
+            height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url('https://i.ibb.co/N245pV0g/image.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            overflow: hidden;
+            position: relative;
         }
 
-        #footer-contribution {
+        /* Painel de resultado no topo da tela */
+        #victory-banner {
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 500px;
+            background: rgba(46, 204, 113, 0.95);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            text-align: center;
+            z-index: 10;
+            transition: top 0.5s ease-in-out;
             display: flex;
+            flex-direction: column;
             align-items: center;
             gap: 10px;
-            background: rgba(0, 0, 0, 0.6);
-            padding: 8px 16px;
-            border-radius: 20px;
-            text-decoration: none;
-            color: white;
-            font-size: 14px;
-            font-weight: 600;
-            backdrop-filter: blur(4px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            transition: transform 0.2s, background 0.2s;
         }
 
-        #footer-contribution:hover {
-            background: rgba(0, 0, 0, 0.8);
-            transform: scale(1.02);
+        #victory-banner.show {
+            top: 0;
         }
 
-        #contribution-img {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            object-fit: cover;
+        #victory-banner h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
         }
 
-        .pix-box {
-            background: rgba(0, 0, 0, 0.65);
-            padding: 8px 12px;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            max-width: 380px;
+        #victory-banner button {
+            background: white;
+            color: #2ecc71;
+            border: none;
+            padding: 8px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+        }
+
+        #victory-banner button:hover {
+            background: #f0f0f0;
+        }
+
+        h1 {
+            color: #ffffff;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.7);
+            margin: 0 0 15px 0;
+            font-size: 2.2rem;
             text-align: center;
         }
 
-        .pix-title {
-            font-size: 11px;
-            color: #ddd;
-            margin-bottom: 4px;
-        }
-
-        .pix-key-wrapper {
+        #game-container {
             display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .pix-input {
+            justify-content: space-around;
+            align-items: flex-end;
             width: 100%;
-            font-size: 10px;
-            padding: 4px;
-            border-radius: 4px;
-            border: 1px solid #555;
-            background: #222;
-            color: #fff;
-            text-overflow: ellipsis;
+            max-width: 680px;
+            height: 260px;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 15px;
+            border-radius: 15px 15px 0 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
 
-        .pix-btn {
-            padding: 4px 8px;
-            font-size: 11px;
-            background: #2ecc71;
+        .tower {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            width: 30%;
+            height: 100%;
+            position: relative;
+            cursor: pointer;
+            border-radius: 10px 10px 0 0;
+            transition: background 0.2s;
+        }
+
+        .tower:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tower.selected {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px dashed #ffd700;
+            border-bottom: none;
+        }
+
+        .tower::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 10px;
+            height: 210px;
+            background: #4a2c11;
+            border-radius: 5px 5px 0 0;
+            z-index: 1;
+            box-shadow: inset -2px 0 5px rgba(0,0,0,0.5);
+        }
+
+        .disk {
+            height: 28px;
+            border-radius: 14px;
+            z-index: 2;
+            margin-bottom: 2px;
+            box-shadow: 0 4px 5px rgba(0,0,0,0.3), inset 0 2px 3px rgba(255,255,255,0.4);
+            transition: transform 0.2s;
+        }
+
+        .disk[data-size="1"] { width: 35%; background: #e74c3c; }
+        .disk[data-size="2"] { width: 50%; background: #e67e22; }
+        .disk[data-size="3"] { width: 65%; background: #f1c40f; }
+        .disk[data-size="4"] { width: 80%; background: #2ecc71; }
+        .disk[data-size="5"] { width: 95%; background: #3498db; }
+
+        #base {
+            width: 100%;
+            max-width: 680px;
+            height: 40px;
+            background: #2c1d11;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .signature {
+            font-family: 'Georgia', serif;
+            font-size: 1.2rem;
+            font-weight: bold;
+            font-style: italic;
+            background: linear-gradient(to bottom, #cfac62 0%, #edd69a 30%, #b5873b 70%, #edd69a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.8));
+            letter-spacing: 1px;
+        }
+
+        #controls {
+            margin-top: 15px;
+            color: white;
+            font-size: 1.1rem;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-exit {
+            background: #c0392b;
             color: white;
             border: none;
+            padding: 6px 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
             border-radius: 4px;
             cursor: pointer;
-            white-space: nowrap;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            transition: background 0.2s;
         }
 
-        .pix-btn:hover {
-            background: #27ae60;
+        .btn-exit:hover {
+            background: #e74c3c;
+        }
+
+        /* Descanso de Tela: Modo Demonstração Automático */
+        #screensaver {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 8, 12, 0.94);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+            padding: 15px;
+        }
+
+        #screensaver.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #demo-header {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        #demo-badge {
+            display: inline-block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #edd69a;
+            border: 1px solid rgba(237, 214, 154, 0.35);
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+
+        #demo-status {
+            color: #e5e7eb;
+            font-size: 1.05rem;
+            font-family: monospace;
+        }
+
+        #demo-board {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            width: 100%;
+            max-width: 640px;
+            height: 230px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 15px;
+        }
+
+        .demo-tower {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            width: 30%;
+            height: 100%;
+            position: relative;
+        }
+
+        .demo-tower::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 8px;
+            height: 185px;
+            background: #5c3a1a;
+            border-radius: 4px 4px 0 0;
+            z-index: 1;
+        }
+
+        #demo-base {
+            width: 100%;
+            max-width: 640px;
+            height: 22px;
+            background: #2c1d11;
+            border-radius: 0 0 10px 10px;
+        }
+
+        #demo-hint {
+            margin-top: 14px;
+            color: #9ca3af;
+            font-size: 0.85rem;
+            text-align: center;
         }
     </style>
 </head>
 <body>
 
+    <!-- Faixa de Resultado Oculta no Topo -->
     <div id="victory-banner">
-        <h2 id="victory-text">Parabéns!</h2>
+        <h2 id="victory-text">Parabéns! Jogo Concluído.</h2>
         <button onclick="closeVictoryBanner()">Jogar Novamente</button>
     </div>
 
     <h1>Torre de Hanói</h1>
+
     <div id="game-container">
         <div class="tower" id="tower1" data-tower="1"></div>
         <div class="tower" id="tower2" data-tower="2"></div>
         <div class="tower" id="tower3" data-tower="3"></div>
     </div>
-    <div id="base"></div>
+
+    <div id="base">
+        <span class="signature">by Helenio</span>
+    </div>
 
     <div id="controls">
-        <label>Discos: 
-            <select id="diskCount" onchange="initGame()">
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5" selected>5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-            </select>
-        </label>
-        <div>Movimentos: <span id="moves">0</span></div>
-        <button onclick="exitProgram()">Sair</button>
+        <div>Movimentos: <span id="moves">0</span> | Selecione uma torre para começar.</div>
+        <button class="btn-exit" onclick="exitProgram()">Sair do Programa</button>
+    </div>
 
-        <div id="footer-contribution-container">
-           
-
-            <div class="pix-box">
-                <div class="pix-title">Chave Pix (Copia e Cola):</div>
-                <div class="pix-key-wrapper">
-                    <input type="text" id="pixKey" readonly value="00020126880014BR.GOV.BCB.PIX01369a88bdf2-eb37-4d32-b5cb-0acab9d5d31e0226Quer contribuir ? obrigado5204000053039865802BR5925Helenio Henriques Teixeir6009SAO PAULO621405105EiXqZySOv6304CF59" class="pix-input">
-                    <button class="pix-btn" id="copyBtn" onclick="copyPix()">Copiar</button>
-                </div>
-            </div>
+    <!-- Descanso de Tela: Demonstração Automática -->
+    <div id="screensaver">
+        <div id="demo-header">
+            <div id="demo-badge">Descanso de Tela • Demonstração</div>
+            <div id="demo-status">Passo 0 / 31</div>
         </div>
+        <div id="demo-board">
+            <div class="demo-tower" id="demo-tower1"></div>
+            <div class="demo-tower" id="demo-tower2"></div>
+            <div class="demo-tower" id="demo-tower3"></div>
+        </div>
+        <div id="demo-base"></div>
+        <div id="demo-hint">Toque, clique ou pressione qualquer tecla para retomar sua partida</div>
     </div>
 
     <script>
+        const NUM_DISKS = 5;
         const towers = document.querySelectorAll('.tower');
         const movesDisplay = document.getElementById('moves');
-        const diskSelect = document.getElementById('diskCount');
-        let selectedTower = null, moveCount = 0, audioCtx = null, gameActive = true;
+        const victoryBanner = document.getElementById('victory-banner');
+        const victoryText = document.getElementById('victory-text');
+        
+        let selectedTower = null;
+        let moveCount = 0;
+        let audioCtx = null;
+        let gameActive = true;
 
-        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
 
         function playSound(type) {
-            initAudio(); if (!audioCtx) return;
+            initAudio();
+            if (!audioCtx) return;
+
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            const now = audioCtx.currentTime;
             
-            if (type === 'move') {
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'select') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, now);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'move') {
+                osc.type = 'sine';
                 osc.frequency.setValueAtTime(440, now);
-                osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
-                gain.gain.setValueAtTime(0.1, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-            } else {
-                osc.frequency.setValueAtTime(type === 'error' ? 120 : 500, now);
-                gain.gain.setValueAtTime(0.1, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                osc.start(now);
+                osc.stop(now + 0.18);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(120, now);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            } else if (type === 'win') {
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, index) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.frequency.setValueAtTime(freq, now + (index * 0.1));
+                    g.gain.setValueAtTime(0.15, now + (index * 0.1));
+                    g.gain.exponentialRampToValueAtTime(0.001, now + (index * 0.1) + 0.3);
+                    o.start(now + (index * 0.1));
+                    o.stop(now + (index * 0.1) + 0.3);
+                });
             }
-            osc.start(now); osc.stop(now + 0.15);
+        }
+
+        function createDisk(size) {
+            const disk = document.createElement('div');
+            disk.classList.add('disk');
+            disk.setAttribute('data-size', size);
+            return disk;
         }
 
         function initGame() {
-            towers.forEach(t => t.innerHTML = '');
-            const numDisks = parseInt(diskSelect.value);
-            for (let i = numDisks; i >= 1; i--) {
-                const disk = document.createElement('div');
-                disk.classList.add('disk');
-                disk.setAttribute('data-size', i);
-                document.getElementById('tower1').appendChild(disk);
+            const tower1 = document.getElementById('tower1');
+            tower1.innerHTML = '';
+            document.getElementById('tower2').innerHTML = '';
+            document.getElementById('tower3').innerHTML = '';
+            
+            for (let i = NUM_DISKS; i >= 1; i--) {
+                tower1.appendChild(createDisk(i));
             }
-            moveCount = 0; movesDisplay.innerText = moveCount;
+            selectedTower = null;
+            towers.forEach(t => t.classList.remove('selected'));
+            moveCount = 0;
+            movesDisplay.innerText = moveCount;
             gameActive = true;
         }
 
         function handleTowerClick(e) {
             if (!gameActive) return;
+
             const clickedTower = e.currentTarget;
-            if (!selectedTower) {
+
+            if (selectedTower === null) {
                 if (clickedTower.lastElementChild) {
                     selectedTower = clickedTower;
                     clickedTower.classList.add('selected');
                     playSound('select');
+                } else {
+                    playSound('error');
                 }
             } else {
-                const diskToMove = selectedTower.lastElementChild;
-                const topDisk = clickedTower.lastElementChild;
                 if (selectedTower === clickedTower) {
                     selectedTower.classList.remove('selected');
-                } else if (!topDisk || parseInt(diskToMove.dataset.size) < parseInt(topDisk.dataset.size)) {
+                    selectedTower = null;
+                    playSound('select');
+                    return;
+                }
+
+                const diskToMove = selectedTower.lastElementChild;
+                const topDiskTarget = clickedTower.lastElementChild;
+
+                if (!topDiskTarget || parseInt(diskToMove.dataset.size) < parseInt(topDiskTarget.dataset.size)) {
                     clickedTower.appendChild(diskToMove);
                     moveCount++;
                     movesDisplay.innerText = moveCount;
                     playSound('move');
-                    if (document.getElementById('tower3').children.length == diskSelect.value) {
-                        gameActive = false;
-                        document.getElementById('victory-banner').classList.add('show');
-                    }
-                } else { playSound('error'); }
+                    
+                    checkWin();
+                } else {
+                    playSound('error');
+                }
+
                 selectedTower.classList.remove('selected');
                 selectedTower = null;
             }
         }
 
-        function copyPix() {
-            const copyText = document.getElementById("pixKey");
-            copyText.select();
-            copyText.setSelectionRange(0, 99999);
-            navigator.clipboard.writeText(copyText.value);
-            
-            const btn = document.getElementById("copyBtn");
-            btn.innerText = "Copiado!";
-            setTimeout(() => { btn.innerText = "Copiar"; }, 2000);
+        function checkWin() {
+            const tower3 = document.getElementById('tower3');
+            if (tower3.children.length === NUM_DISKS) {
+                gameActive = false;
+                setTimeout(() => {
+                    playSound('win');
+                    victoryText.innerText = `Parabéns! Você resolveu em ${moveCount} movimentos.`;
+                    victoryBanner.classList.add('show');
+                }, 300);
+            }
         }
 
-        function closeVictoryBanner() { document.getElementById('victory-banner').classList.remove('show'); initGame(); }
-        function exitProgram() { window.location.href = "about:blank"; }
-        towers.forEach(t => t.addEventListener('click', handleTowerClick));
+        function closeVictoryBanner() {
+            victoryBanner.classList.remove('show');
+            initGame();
+        }
+
+        function exitProgram() {
+            document.getElementById('game-container').innerHTML = '';
+            document.getElementById('controls').innerHTML = '<div style="color: #aaa;">Programa encerrado.</div>';
+            window.location.href = "about:blank";
+        }
+
+        towers.forEach(tower => tower.addEventListener('click', handleTowerClick));
         initGame();
+
+        /* ================= DESCANSO DE TELA: DEMONSTRAÇÃO AUTOMÁTICA ================= */
+        const IDLE_TIME_MS = 120000; // 2 minutos de inatividade
+        const STEP_DELAY_MS = 900;   // Intervalo entre movimentos na demonstração
+        const RESTART_DELAY_MS = 2200;
+
+        const screensaver = document.getElementById('screensaver');
+        const demoStatus = document.getElementById('demo-status');
+        const demoTowers = [
+            document.getElementById('demo-tower1'),
+            document.getElementById('demo-tower2'),
+            document.getElementById('demo-tower3')
+        ];
+
+        let idleTimer = null;
+        let demoTimer = null;
+        let isDemoRunning = false;
+        let savedState = null;
+
+        function generateHanoiMoves(n, from, aux, to, list = []) {
+            if (n === 0) return list;
+            generateHanoiMoves(n - 1, from, to, aux, list);
+            list.push([from, to]);
+            generateHanoiMoves(n - 1, aux, from, to, list);
+            return list;
+        }
+
+        const solutionMoves = generateHanoiMoves(NUM_DISKS, 0, 1, 2);
+        let currentStep = 0;
+
+        function savePlayerState() {
+            savedState = {
+                towers: Array.from(towers).map(t =>
+                    Array.from(t.children).map(d => parseInt(d.dataset.size, 10))
+                ),
+                moveCount,
+                gameActive,
+                victoryVisible: victoryBanner.classList.contains('show'),
+                victoryMessage: victoryText.innerText,
+                selectedIndex: selectedTower ? Array.from(towers).indexOf(selectedTower) : -1
+            };
+        }
+
+        function restorePlayerState() {
+            if (!savedState) return;
+
+            towers.forEach((t, idx) => {
+                t.innerHTML = '';
+                t.classList.remove('selected');
+                savedState.towers[idx].forEach(size => t.appendChild(createDisk(size)));
+            });
+
+            moveCount = savedState.moveCount;
+            movesDisplay.innerText = moveCount;
+            gameActive = savedState.gameActive;
+            selectedTower = savedState.selectedIndex >= 0 ? towers[savedState.selectedIndex] : null;
+            if (selectedTower) selectedTower.classList.add('selected');
+
+            victoryText.innerText = savedState.victoryMessage;
+            victoryBanner.classList.toggle('show', savedState.victoryVisible);
+            savedState = null;
+        }
+
+        function resetDemoBoard() {
+            demoTowers.forEach(t => (t.innerHTML = ''));
+            for (let i = NUM_DISKS; i >= 1; i--) {
+                demoTowers[0].appendChild(createDisk(i));
+            }
+            currentStep = 0;
+            demoStatus.innerText = `Passo 0 / ${solutionMoves.length}`;
+        }
+
+        function stepDemo() {
+            if (!isDemoRunning) return;
+
+            if (currentStep >= solutionMoves.length) {
+                demoStatus.innerText = `Concluído em ${solutionMoves.length} movimentos • Reiniciando...`;
+                demoTimer = setTimeout(() => {
+                    if (!isDemoRunning) return;
+                    resetDemoBoard();
+                    demoTimer = setTimeout(stepDemo, STEP_DELAY_MS);
+                }, RESTART_DELAY_MS);
+                return;
+            }
+
+            const [fromIdx, toIdx] = solutionMoves[currentStep];
+            const disk = demoTowers[fromIdx].lastElementChild;
+            if (disk) {
+                demoTowers[toIdx].appendChild(disk);
+            }
+
+            currentStep++;
+            demoStatus.innerText = `Passo ${currentStep} / ${solutionMoves.length} (Torre ${fromIdx + 1} → Torre ${toIdx + 1})`;
+            demoTimer = setTimeout(stepDemo, STEP_DELAY_MS);
+        }
+
+        function enterScreensaver() {
+            if (isDemoRunning) return;
+            savePlayerState();
+            isDemoRunning = true;
+            resetDemoBoard();
+            screensaver.classList.add('active');
+            demoTimer = setTimeout(stepDemo, STEP_DELAY_MS);
+        }
+
+        function exitScreensaver() {
+            clearTimeout(idleTimer);
+            clearTimeout(demoTimer);
+
+            if (isDemoRunning) {
+                isDemoRunning = false;
+                screensaver.classList.remove('active');
+                restorePlayerState();
+            }
+
+            idleTimer = setTimeout(enterScreensaver, IDLE_TIME_MS);
+        }
+
+        ['pointerdown', 'keydown', 'wheel'].forEach(evt => {
+            window.addEventListener(evt, exitScreensaver, { passive: true });
+        });
+
+        // Movimento do mouse reseta inatividade apenas fora da demonstração (evita saída acidental por vibração)
+        window.addEventListener('mousemove', () => {
+            if (!isDemoRunning) {
+                clearTimeout(idleTimer);
+                idleTimer = setTimeout(enterScreensaver, IDLE_TIME_MS);
+            }
+        }, { passive: true });
+
+        idleTimer = setTimeout(enterScreensaver, IDLE_TIME_MS);
     </script>
 </body>
 </html>
